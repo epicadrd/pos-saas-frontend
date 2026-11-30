@@ -232,3 +232,12 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+.purchase-voucher-dgii-message {
+  display: block;
+  max-width: 260px;
+  margin-top: 6px;
+  color: #b42318;
+  font-size: 11px;
+  line-height: 1.35;
+}

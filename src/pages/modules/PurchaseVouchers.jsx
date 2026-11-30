@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Download, FileText, Loader2, Plus, RotateCw, Search } from "lucide-react";
+import { ArrowLeft, Download, FileText, Loader2, Plus, RefreshCcw, RotateCw, Search } from "lucide-react";
 import { api } from "../../api/axios";
 import { useAuth } from "../../context/AuthContext";
 import PurchaseVoucherModal from "../../components/PurchaseVoucherModal";
@@ -19,6 +19,8 @@ const getStatus = (voucher) => {
   if (lower.startsWith("aceptado")) return { key: "accepted", label: text, badge: "ok" };
   if (lower.startsWith("rechazado")) return { key: "rejected", label: text, badge: "danger" };
   if (isFailedVoucher(voucher)) return { key: "failed", label: "No enviado", badge: "warning" };
+  // MSeller no logró entregarlo a la DGII; el motivo se ve con "Consultar"
+  if (lower.startsWith("error")) return { key: "error", label: "Error en la DGII", badge: "danger" };
 
   return { key: "processing", label: text || "En proceso", badge: "info" };
 };
@@ -37,6 +39,7 @@ export default function PurchaseVouchers() {
   const [modalOpen, setModalOpen] = useState(false);
   const [downloadingId, setDownloadingId] = useState(null);
   const [retryingId, setRetryingId] = useState(null);
+  const [checkingId, setCheckingId] = useState(null);
 
   // Sin facturación electrónica activa no se puede emitir el E41
   const canEmit = tenant?.electronicInvoicingEnabled === true;
@@ -108,9 +111,36 @@ export default function PurchaseVouchers() {
     }
   };
 
+  // Pide el estado actual a la DGII y muestra su mensaje
+  const checkStatus = async (voucher) => {
+    try {
+      setCheckingId(voucher.id);
+      setNotice(null);
+      const { data } = await api.post(`/purchase-vouchers/${voucher.id}/status`);
+      setNotice({
+        type: /^aceptado/i.test(data.status || "") ? "success" : "error",
+        text: `${voucher.eNcf}: ${data.status || "Sin estado"}${
+          data.messages ? ` — ${data.messages}` : ""
+        }`,
+      });
+    } catch (err) {
+      setNotice({ type: "error", text: err.response?.data?.message || "No se pudo consultar el estado." });
+    } finally {
+      setCheckingId(null);
+      loadVouchers();
+    }
+  };
+
   const renderStatus = (voucher) => {
     const status = getStatus(voucher);
-    return <span className={`badge ${status.badge}`}>{status.label}</span>;
+    return (
+      <>
+        <span className={`badge ${status.badge}`}>{status.label}</span>
+        {voucher.dgiiMessages && status.key !== "accepted" && (
+          <small className="purchase-voucher-dgii-message">{voucher.dgiiMessages}</small>
+        )}
+      </>
+    );
   };
 
   const renderActions = (voucher) => (
@@ -124,6 +154,18 @@ export default function PurchaseVouchers() {
         >
           {downloadingId === voucher.id ? <Loader2 size={15} className="qb-spin" /> : <Download size={15} />}
           PDF
+        </button>
+      )}
+
+      {voucher.eNcf && !isFailedVoucher(voucher) && getStatus(voucher).key !== "accepted" && (
+        <button
+          type="button"
+          className="qb-secondary-btn"
+          disabled={checkingId === voucher.id}
+          onClick={() => checkStatus(voucher)}
+        >
+          {checkingId === voucher.id ? <Loader2 size={15} className="qb-spin" /> : <RefreshCcw size={15} />}
+          Consultar
         </button>
       )}
 

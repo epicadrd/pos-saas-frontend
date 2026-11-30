@@ -47,6 +47,18 @@ const formatRateDate = (value) =>
 
 const TERM_DAY_OPTIONS = [0, 7, 15, 30, 45, 60, 90];
 
+// Porcentajes de retención de una factura guardada. Las anteriores a los
+// porcentajes guardan 0: si tenían retención eran ITBIS 100% e ISR 15%
+const retentionRatesOf = (invoice) => {
+  const legacy = invoice?.applyRetentions === true &&
+    !Number(invoice.itbisRetentionRate) && !Number(invoice.isrRetentionRate);
+
+  return {
+    itbisRetentionRate: legacy ? 100 : Number(invoice?.itbisRetentionRate || 0),
+    isrRetentionRate: legacy ? 15 : Number(invoice?.isrRetentionRate || 0),
+  };
+};
+
 // Cómo pagó el cliente (opcional); se imprime en la factura
 const PAYMENT_METHOD_LABELS = {
   cash: "Efectivo",
@@ -90,6 +102,9 @@ const emptyForm = {
   dueDate: "",
   notes: "",
   applyRetentions: false,
+  // Al encender las retenciones: ITBIS 100% e ISR 15% (se pueden cambiar)
+  itbisRetentionRate: 100,
+  isrRetentionRate: 15,
 };
 
 const emptyQuickProductForm = {
@@ -387,8 +402,8 @@ const getTaxAmount = (rate, base = totals.subtotal) => {
   }, 0);
 
   const applyRetentions = form.applyRetentions === true;
-  const itbisRetention = applyRetentions ? tax : 0;
-  const isrRetention = applyRetentions ? subtotal * 0.15 : 0;
+  const itbisRetention = applyRetentions ? (tax * Number(form.itbisRetentionRate || 0)) / 100 : 0;
+  const isrRetention = applyRetentions ? (subtotal * Number(form.isrRetentionRate || 0)) / 100 : 0;
   const totalRetentions = itbisRetention + isrRetention;
 
   const total =
@@ -412,6 +427,8 @@ const getTaxAmount = (rate, base = totals.subtotal) => {
   form.amountPaid,
   form.status,
   form.applyRetentions,
+  form.itbisRetentionRate,
+  form.isrRetentionRate,
   taxEnabled,
   taxMode,
   taxRate,
@@ -1203,6 +1220,8 @@ const saveCustomer = async () => {
           exchangeRate: form.currency === "USD" ? Number(form.exchangeRate) || null : null,
           electronicInvoicingEnabled: electronicInvoicingActive,
           applyRetentions: form.applyRetentions === true,
+          itbisRetentionRate: Number(form.itbisRetentionRate || 0),
+          isrRetentionRate: Number(form.isrRetentionRate || 0),
           invoiceDate: form.invoiceDate || null,
           dueDate: form.dueDate || null,
           terms: form.terms,
@@ -1230,6 +1249,8 @@ const saveCustomer = async () => {
           exchangeRate: form.currency === "USD" ? Number(form.exchangeRate) || null : null,
           electronicInvoicingEnabled: electronicInvoicingActive,
           applyRetentions: form.applyRetentions === true,
+          itbisRetentionRate: Number(form.itbisRetentionRate || 0),
+          isrRetentionRate: Number(form.isrRetentionRate || 0),
           invoiceDate: form.invoiceDate || null,
           dueDate: form.dueDate || null,
           terms: form.terms,
@@ -1348,6 +1369,8 @@ const saveCustomer = async () => {
       taxBasePercent: Number(invoice.taxBasePercent) === 10 ? 10 : 100,
       notes: invoice.notes || "",
       applyRetentions: invoice.applyRetentions === true,
+      // Facturas anteriores guardan 0: si tenían retención eran 100% y 15%
+      ...retentionRatesOf(invoice),
     });
 
     setItems(
@@ -1763,8 +1786,8 @@ const printHtml = (html, documentNumber) =>
   ${
     Number(invoice.totalRetentions || 0) > 0
       ? `
-        <div><span>Retención ITBIS 100%</span><strong>- ${money.format(Number(invoice.itbisRetention || 0))}</strong></div>
-        <div><span>Retención ISR 15%</span><strong>- ${money.format(Number(invoice.isrRetention || 0))}</strong></div>
+        ${Number(invoice.itbisRetention || 0) > 0 ? `<div><span>ITBIS retenido ${retentionRatesOf(invoice).itbisRetentionRate}%</span><strong>- ${money.format(Number(invoice.itbisRetention || 0))}</strong></div>` : ""}
+        ${Number(invoice.isrRetention || 0) > 0 ? `<div><span>Retención ISR ${retentionRatesOf(invoice).isrRetentionRate}%</span><strong>- ${money.format(Number(invoice.isrRetention || 0))}</strong></div>` : ""}
         <div><span>Total retenciones</span><strong>- ${money.format(Number(invoice.totalRetentions || 0))}</strong></div>
       `
       : ""
@@ -2074,8 +2097,8 @@ const handlePrintDraft = async () => {
             ${
               form.applyRetentions
                 ? `
-                  <div><span>Retención ITBIS 100%</span><strong>- ${money.format(totals.itbisRetention)}</strong></div>
-                  <div><span>Retención ISR 15%</span><strong>- ${money.format(totals.isrRetention)}</strong></div>
+                  ${totals.itbisRetention > 0 ? `<div><span>ITBIS retenido ${form.itbisRetentionRate}%</span><strong>- ${money.format(totals.itbisRetention)}</strong></div>` : ""}
+                  ${totals.isrRetention > 0 ? `<div><span>Retención ISR ${form.isrRetentionRate}%</span><strong>- ${money.format(totals.isrRetention)}</strong></div>` : ""}
                   <div><span>Total retenciones</span><strong>- ${money.format(totals.totalRetentions)}</strong></div>
                 `
                 : ""
@@ -3127,7 +3150,7 @@ const handlePrintDraft = async () => {
       }))
     }
     aria-pressed={form.applyRetentions === true}
-    title="Aplicar retención del 100% del ITBIS y 15% de ISR"
+    title="Aplicar retenciones de ITBIS e ISR"
     style={{
       display: "inline-flex",
       alignItems: "center",
@@ -3177,6 +3200,37 @@ const handlePrintDraft = async () => {
       />
     </span>
   </button>
+)}
+
+{isDO && form.applyRetentions && (
+  <div className="qb-retention-options">
+    <label>
+      ITBIS retenido
+      <select
+        value={form.itbisRetentionRate}
+        onChange={(e) =>
+          setForm((prev) => ({ ...prev, itbisRetentionRate: Number(e.target.value) }))
+        }
+      >
+        <option value={100}>100% del ITBIS</option>
+        <option value={0}>No retener</option>
+      </select>
+    </label>
+
+    <label>
+      ISR retenido
+      <select
+        value={form.isrRetentionRate}
+        onChange={(e) =>
+          setForm((prev) => ({ ...prev, isrRetentionRate: Number(e.target.value) }))
+        }
+      >
+        <option value={0}>No retener</option>
+        <option value={3}>3% del subtotal</option>
+        <option value={15}>15% del subtotal</option>
+      </select>
+    </label>
+  </div>
 )}
 
 <button
@@ -4650,15 +4704,19 @@ const handlePrintDraft = async () => {
 
     {form.applyRetentions && (
       <>
-        <p>
-          <span>Retención ITBIS 100%</span>
-          <strong>- {formMoney.format(totals.itbisRetention)}</strong>
-        </p>
+        {totals.itbisRetention > 0 && (
+          <p>
+            <span>ITBIS retenido {form.itbisRetentionRate}%</span>
+            <strong>- {formMoney.format(totals.itbisRetention)}</strong>
+          </p>
+        )}
 
-        <p>
-          <span>Retención ISR 15%</span>
-          <strong>- {formMoney.format(totals.isrRetention)}</strong>
-        </p>
+        {totals.isrRetention > 0 && (
+          <p>
+            <span>Retención ISR {form.isrRetentionRate}%</span>
+            <strong>- {formMoney.format(totals.isrRetention)}</strong>
+          </p>
+        )}
 
         <p>
           <span>Total retenciones</span>

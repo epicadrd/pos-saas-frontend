@@ -12,7 +12,9 @@ import {
   Download,
   Inbox,
   RotateCcw,
+  FileSignature,
 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { api } from "../../api/axios";
 import { useAuth } from "../../context/AuthContext";
 import esJson from "../../i18n/locales/es.json";
@@ -55,6 +57,7 @@ const formatDateForDB = (date) => {
 export default function Expenses() {
   const { tenant, language } = useAuth();
   const { confirm } = useConfirm();
+  const navigate = useNavigate();
 
   const dictionary = language === "en" ? enJson : esJson;
 
@@ -460,6 +463,17 @@ export default function Expenses() {
             <RefreshCcw size={18} />
             {t("expenses.header.refresh")}
           </button>
+
+          {/* Comprobante de compras (E41): solo empresas con e-CF en RD */}
+          {isDO && tenant?.electronicInvoicingEnabled === true && (
+            <button
+              className="secondary"
+              onClick={() => navigate("/dashboard/contabilidad/gastos/compras")}
+            >
+              <FileSignature size={18} />
+              Comprobante de compras (E41)
+            </button>
+          )}
 
           <button onClick={openCreate}>
             <Plus size={18} />

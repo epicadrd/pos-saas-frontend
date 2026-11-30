@@ -30,6 +30,7 @@ import Billing from "./pages/modules/Billing";
 import SubscriptionRequired from "./pages/SubscriptionRequired";
 import AccountingSummary from "./pages/modules/AccountingSummary";
 import Expenses from "./pages/modules/Expenses";
+import PurchaseVouchers from "./pages/modules/PurchaseVouchers";
 import Reports from "./pages/modules/Reports";
 import AccountsReceivable from "./pages/modules/AccountsReceivable";
 import AccountsPayable from "./pages/modules/AccountsPayable";
@@ -178,6 +179,15 @@ function App() {
             element={
               <RoleRoute allowedRoles={["master", "admin"]}>
                 <Expenses />
+              </RoleRoute>
+            }
+          />
+
+          <Route
+            path="contabilidad/gastos/compras"
+            element={
+              <RoleRoute allowedRoles={["master", "admin"]}>
+                <PurchaseVouchers />
               </RoleRoute>
             }
           />

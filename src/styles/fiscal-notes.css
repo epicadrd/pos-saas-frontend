@@ -187,3 +187,48 @@
     display: none;
   }
 }
+
+/* Comprobante de compras (E41) */
+.purchase-voucher-modal {
+  width: 860px;
+}
+
+.purchase-voucher-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.purchase-voucher-modal .fiscal-notes-field select {
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid #dbe3ef;
+  border-radius: 11px;
+  outline: none;
+  background: #fff;
+  font: inherit;
+  font-weight: 500;
+}
+
+.fiscal-notes-line.purchase-voucher-line {
+  grid-template-columns: minmax(0, 2.2fr) 105px 70px 130px 95px 36px;
+}
+
+.purchase-voucher-totals {
+  display: grid;
+  justify-content: end;
+  justify-items: end;
+  gap: 6px;
+}
+
+.purchase-voucher-totals strong {
+  padding-top: 6px;
+  border-top: 1px solid #cbd5e1;
+  font-size: 15px;
+}
+
+@media (max-width: 640px) {
+  .fiscal-notes-line.purchase-voucher-line {
+    grid-template-columns: 1fr 1fr;
+  }
+}

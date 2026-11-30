@@ -19,7 +19,7 @@ const ITBIS_RETENTION_OPTIONS = [
 
 const ISR_RETENTION_OPTIONS = [
   { value: 10, label: "10% de los servicios" },
-  { value: 2, label: "2% de los servicios" },
+  { value: 3, label: "3% de los servicios" },
   { value: 15, label: "15% de los servicios" },
   { value: 0, label: "No retener" },
 ];

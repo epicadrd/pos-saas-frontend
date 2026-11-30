@@ -197,6 +197,29 @@ export default function Invoices() {
   const [loadingUsdRate, setLoadingUsdRate] = useState(false);
   const [usdRateFailed, setUsdRateFailed] = useState(false);
   const formRef = useRef(form);
+  // Menú "Más" de la lista de facturas (historial de pagos y notas)
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+  const moreMenuRef = useRef(null);
+
+  useEffect(() => {
+    if (!moreMenuOpen) return undefined;
+
+    const closeOnOutside = (event) => {
+      if (moreMenuRef.current && !moreMenuRef.current.contains(event.target)) {
+        setMoreMenuOpen(false);
+      }
+    };
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setMoreMenuOpen(false);
+    };
+
+    document.addEventListener("mousedown", closeOnOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("mousedown", closeOnOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [moreMenuOpen]);
 
   useEffect(() => {
     formRef.current = form;
@@ -2207,24 +2230,6 @@ const handlePrintDraft = async () => {
           <div className="qb-header-actions">
             <button
               className="qb-secondary-btn"
-              onClick={() => navigate("/dashboard/facturacion/historial-pagos")}
-            >
-              <BarChart size={16} />
-              {t("invoices.actions.paymentHistory")}
-            </button>
-
-            {isDO && (
-              <button
-                className="qb-secondary-btn"
-                onClick={() => navigate("/dashboard/facturacion/notas")}
-              >
-                <FileText size={16} />
-                Notas de crédito y débito
-              </button>
-            )}
-
-            <button
-              className="qb-secondary-btn"
               onClick={() => {
                 resetInvoiceForm();
                 setView("create");
@@ -2234,6 +2239,44 @@ const handlePrintDraft = async () => {
               <FileText size={16} />
               {t("invoices.actions.drafts")}
             </button>
+
+            {/* Lo que se usa menos va en "Más" para que la cabecera quepa en una línea */}
+            <div className="qb-more-menu" ref={moreMenuRef}>
+              <button
+                type="button"
+                className="qb-secondary-btn"
+                aria-haspopup="menu"
+                aria-expanded={moreMenuOpen}
+                onClick={() => setMoreMenuOpen((open) => !open)}
+              >
+                Más
+                <ChevronDown size={16} />
+              </button>
+
+              {moreMenuOpen && (
+                <div className="qb-more-menu-list" role="menu">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => navigate("/dashboard/facturacion/historial-pagos")}
+                  >
+                    <BarChart size={16} />
+                    {t("invoices.actions.paymentHistory")}
+                  </button>
+
+                  {isDO && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => navigate("/dashboard/facturacion/notas")}
+                    >
+                      <FileText size={16} />
+                      Notas de crédito y débito
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
 
             <button
               className="qb-primary-btn"
@@ -3203,31 +3246,35 @@ const handlePrintDraft = async () => {
 )}
 
 {isDO && form.applyRetentions && (
-  <div className="qb-retention-options">
-    <label>
-      ITBIS retenido
+  <div className="qb-retention-options" role="group" aria-label="Porcentajes de retención">
+    <label title="ITBIS retenido">
+      <span>ITBIS</span>
       <select
         value={form.itbisRetentionRate}
         onChange={(e) =>
           setForm((prev) => ({ ...prev, itbisRetentionRate: Number(e.target.value) }))
         }
       >
-        <option value={100}>100% del ITBIS</option>
+        <option value={100}>100%</option>
+        <option value={30}>30%</option>
         <option value={0}>No retener</option>
       </select>
     </label>
 
-    <label>
-      ISR retenido
+    <span className="qb-retention-divider" aria-hidden="true" />
+
+    <label title="ISR retenido sobre el subtotal">
+      <span>ISR</span>
       <select
         value={form.isrRetentionRate}
         onChange={(e) =>
           setForm((prev) => ({ ...prev, isrRetentionRate: Number(e.target.value) }))
         }
       >
+        <option value={15}>15%</option>
+        <option value={10}>10%</option>
+        <option value={3}>3%</option>
         <option value={0}>No retener</option>
-        <option value={3}>3% del subtotal</option>
-        <option value={15}>15% del subtotal</option>
       </select>
     </label>
   </div>
@@ -4090,6 +4137,30 @@ const handlePrintDraft = async () => {
                   </p>
                 </>
               )}
+
+                {/* Retenciones: se restan del total a cobrar */}
+                {form.applyRetentions && totals.totalRetentions > 0 && (
+                  <>
+                    {totals.itbisRetention > 0 && (
+                      <p>
+                        <span>ITBIS retenido {form.itbisRetentionRate}%</span>
+                        <strong>- {formMoney.format(totals.itbisRetention)}</strong>
+                      </p>
+                    )}
+
+                    {totals.isrRetention > 0 && (
+                      <p>
+                        <span>Retención ISR {form.isrRetentionRate}%</span>
+                        <strong>- {formMoney.format(totals.isrRetention)}</strong>
+                      </p>
+                    )}
+
+                    <p>
+                      <span>Total retenciones</span>
+                      <strong>- {formMoney.format(totals.totalRetentions)}</strong>
+                    </p>
+                  </>
+                )}
 
                 <p className="big">
                   <span>{t("invoices.fields.total")}</span>

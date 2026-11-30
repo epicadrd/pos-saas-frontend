@@ -69,11 +69,22 @@ const parseSequence = (value, tipo) => {
   return { error: `Formato inválido. Ej.: E${tipo}0000000001` };
 };
 
+// Vencimiento sugerido: la DGII autoriza las secuencias hasta el 31 de
+// diciembre del año siguiente al de la autorización (hora de RD)
+const defaultExpirationDate = () => {
+  const year = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Santo_Domingo",
+    year: "numeric",
+  }).format(new Date());
+
+  return `${Number(year) + 1}-12-31`;
+};
+
 const emptyForm = () => ({
   tipoECF: "32",
   start: "",
   end: "",
-  expirationDate: "",
+  expirationDate: defaultExpirationDate(),
 });
 
 export default function FiscalSequencesManager() {
@@ -87,7 +98,7 @@ export default function FiscalSequencesManager() {
   const [busyId, setBusyId] = useState(null);
   const [notice, setNotice] = useState(null);
   const [upload, setUpload] = useState(null);
-  const [uploadDate, setUploadDate] = useState("");
+  const [uploadDate, setUploadDate] = useState(defaultExpirationDate);
   const [dragging, setDragging] = useState(false);
   const fileInputRef = useRef(null);
 
@@ -244,7 +255,7 @@ export default function FiscalSequencesManager() {
 
   const resetUpload = () => {
     setUpload(null);
-    setUploadDate("");
+    setUploadDate(defaultExpirationDate());
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
@@ -257,19 +268,21 @@ export default function FiscalSequencesManager() {
     }));
 
   // El servidor revisa los rangos sin guardar nada, para mostrar el resumen
-  const analyzeUpload = async (fileName, ranges) => {
-    setUpload({ fileName, ranges, analyzing: true });
+  // extra: nombres de los archivos y avisos que se siguen mostrando
+  const analyzeUpload = async (fileName, ranges, extra = {}) => {
+    setUpload({ fileName, ranges, ...extra, analyzing: true });
 
     try {
       const { data: analysis } = await api.post("/fiscal-sequences/import", {
         ranges: toPayload(ranges),
         dryRun: true,
       });
-      setUpload({ fileName, ranges, analysis });
+      setUpload({ fileName, ranges, ...extra, analysis });
     } catch (error) {
       setUpload({
         fileName,
         ranges,
+        ...extra,
         error: error.response?.data?.message || "No se pudo revisar el archivo.",
       });
     }
@@ -292,58 +305,81 @@ export default function FiscalSequencesManager() {
   const handleDrop = (event) => {
     event.preventDefault();
     setDragging(false);
+    processFiles(Array.from(event.dataTransfer.files || []));
+  };
 
-    const file = event.dataTransfer.files?.[0];
-    if (!file) return;
+  const handleFile = (event) => {
+    processFiles(Array.from(event.target.files || []));
+  };
 
-    if (!ACCEPTED_FILE.test(file.name)) {
+  // Mensaje de un archivo que no se pudo usar (con un solo archivo es el error)
+  const FILE_PROBLEMS = {
+    notExcel: "no es un Excel. Usa el archivo .xlsx, .xls o .csv de la DGII.",
+    unreadable: "no se pudo leer. Súbelo tal como lo descargaste de la DGII.",
+    empty: "no tiene números e-NCF (deben verse así: E320000000001).",
+  };
+
+  // Se pueden subir varios Excel a la vez (uno por tipo de comprobante):
+  // se juntan sus rangos y se revisan en un solo resumen
+  const processFiles = async (files) => {
+    if (!files.length) return;
+
+    const label = files.length === 1 ? files[0].name : `${files.length} archivos`;
+    const fileNames = files.map((file) => file.name);
+
+    setNotice(null);
+    setUploadDate(defaultExpirationDate());
+    setUpload({ fileName: label, fileNames, reading: true });
+
+    const found = [];
+    const ignored = new Set();
+    const problems = [];
+
+    for (const file of files) {
+      if (!ACCEPTED_FILE.test(file.name)) {
+        problems.push({ name: file.name, reason: "notExcel" });
+        continue;
+      }
+
+      try {
+        const { ranges, ignoredTypes } = await readFiscalNumbersFile(file, Object.keys(types));
+        ignoredTypes.forEach((tipo) => ignored.add(tipo));
+
+        if (ranges.length) found.push(...ranges);
+        else problems.push({ name: file.name, reason: "empty" });
+      } catch {
+        problems.push({ name: file.name, reason: "unreadable" });
+      }
+    }
+
+    const extra = {
+      fileNames,
+      ignoredTypes: [...ignored],
+      fileWarnings: problems.map((item) => `${item.name}: ${FILE_PROBLEMS[item.reason]}`),
+    };
+
+    if (!found.length) {
       setUpload({
-        fileName: file.name,
-        error: "Ese archivo no es un Excel. Arrastra el archivo .xlsx, .xls o .csv de la DGII.",
+        fileName: label,
+        ...extra,
+        fileWarnings: files.length === 1 ? [] : extra.fileWarnings,
+        error:
+          files.length === 1
+            ? `Este archivo ${FILE_PROBLEMS[problems[0]?.reason || "empty"]}`
+            : "Ninguno de los archivos tiene números e-NCF que se puedan registrar.",
       });
       return;
     }
 
-    processFile(file);
-  };
+    // Los mismos números en dos archivos se juntan en un solo rango
+    const ranges = mergeRanges(found);
 
-  const handleFile = (event) => {
-    const file = event.target.files?.[0];
-    if (file) processFile(file);
-  };
-
-  const processFile = async (file) => {
-    setNotice(null);
-    setUploadDate("");
-    setUpload({ fileName: file.name, reading: true });
-
-    try {
-      const { ranges, ignoredTypes } = await readFiscalNumbersFile(
-        file,
-        Object.keys(types)
-      );
-
-      if (!ranges.length) {
-        setUpload({
-          fileName: file.name,
-          error:
-            "No encontramos números e-NCF en este archivo. Los números deben verse así: E320000000001.",
-        });
-        return;
-      }
-
-      if (ranges.some((range) => !range.expirationDate && !NON_EXPIRING_TYPES.includes(range.tipoECF))) {
-        setUpload({ fileName: file.name, ranges, ignoredTypes, needsDate: true });
-        return;
-      }
-
-      await analyzeUpload(file.name, ranges);
-    } catch {
-      setUpload({
-        fileName: file.name,
-        error: "No se pudo leer el archivo. Sube el Excel tal como lo descargaste de la DGII.",
-      });
+    if (ranges.some((range) => !range.expirationDate && !NON_EXPIRING_TYPES.includes(range.tipoECF))) {
+      setUpload({ fileName: label, ranges, ...extra, needsDate: true });
+      return;
     }
+
+    await analyzeUpload(label, ranges, extra);
   };
 
   const applyUploadDate = () => {
@@ -356,7 +392,11 @@ export default function FiscalSequencesManager() {
       }))
     );
 
-    analyzeUpload(upload.fileName, ranges);
+    analyzeUpload(upload.fileName, ranges, {
+      fileNames: upload.fileNames,
+      ignoredTypes: upload.ignoredTypes,
+      fileWarnings: upload.fileWarnings,
+    });
   };
 
   const confirmUpload = async () => {
@@ -375,7 +415,7 @@ export default function FiscalSequencesManager() {
       setSaving(true);
       const { data: result } = await api.post("/fiscal-sequences/import", {
         ranges: toPayload(upload.ranges),
-        fileName: upload.fileName,
+        fileName: (upload.fileNames || [upload.fileName]).join(", "),
       });
       resetUpload();
       setNotice({
@@ -527,6 +567,7 @@ export default function FiscalSequencesManager() {
           accept=".xlsx,.xls,.csv,.txt"
           className="fiscal-seq-file-input"
           onChange={handleFile}
+          multiple
         />
 
         {!upload && (
@@ -541,12 +582,13 @@ export default function FiscalSequencesManager() {
             <Upload size={26} />
             <strong>
               {dragging
-                ? "Suelta el archivo aquí"
-                : "Arrastra aquí el Excel que te dio la DGII"}
+                ? "Suelta los archivos aquí"
+                : "Arrastra aquí los Excel que te dio la DGII"}
             </strong>
             <span className="fiscal-seq-muted">
-              o haz clic para buscarlo. Aventra encuentra los números e-NCF y sus
-              fechas de vencimiento automáticamente.
+              o haz clic para buscarlos. Puedes subir varios a la vez (uno por tipo
+              de comprobante); Aventra encuentra los números e-NCF y sus fechas de
+              vencimiento automáticamente.
             </span>
           </label>
         )}
@@ -562,6 +604,26 @@ export default function FiscalSequencesManager() {
                 </span>
               )}
             </div>
+
+            {upload.fileNames?.length > 1 && (
+              <ul className="fiscal-seq-file-list">
+                {upload.fileNames.map((name) => (
+                  <li key={name}>{name}</li>
+                ))}
+              </ul>
+            )}
+
+            {upload.fileWarnings?.length > 0 && (
+              <div className="fiscal-seq-alert fiscal-seq-warning">
+                <AlertTriangle size={18} />
+                <span>
+                  No se usaron estos archivos:
+                  {upload.fileWarnings.map((warning) => (
+                    <span key={warning} className="fiscal-seq-file-warning">{warning}</span>
+                  ))}
+                </span>
+              </div>
+            )}
 
             {upload.error && (
               <div className="fiscal-seq-alert fiscal-seq-danger">
@@ -581,8 +643,9 @@ export default function FiscalSequencesManager() {
             {upload.needsDate && (
               <div className="fiscal-seq-upload-date">
                 <span>
-                  El archivo no trae la fecha de vencimiento. Escríbela tal como
-                  aparece en la autorización de la DGII:
+                  {upload.fileNames?.length > 1
+                    ? "Algún archivo no trae la fecha de vencimiento. Escríbela tal como aparece en la autorización de la DGII (se usará para los rangos que no la traen):"
+                    : "El archivo no trae la fecha de vencimiento. Escríbela tal como aparece en la autorización de la DGII:"}
                 </span>
                 <input
                   type="date"

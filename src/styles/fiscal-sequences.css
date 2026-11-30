@@ -314,3 +314,18 @@
   border: 0;
   border-radius: 0 0 16px 16px;
 }
+
+/* Varios archivos subidos a la vez */
+.fiscal-seq-file-list {
+  margin: 0;
+  padding-left: 22px;
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.fiscal-seq-file-warning {
+  display: block;
+  margin-top: 4px;
+  font-weight: 500;
+}

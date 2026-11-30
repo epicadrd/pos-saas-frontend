@@ -464,8 +464,9 @@ export default function Expenses() {
             {t("expenses.header.refresh")}
           </button>
 
-          {/* Comprobante de compras (E41): solo empresas con e-CF en RD */}
-          {isDO && tenant?.electronicInvoicingEnabled === true && (
+          {/* Comprobante de compras (E41): empresas de RD; para emitir se
+              necesita el e-CF activo (la pantalla lo avisa) */}
+          {isDO && (
             <button
               className="secondary"
               onClick={() => navigate("/dashboard/contabilidad/gastos/compras")}

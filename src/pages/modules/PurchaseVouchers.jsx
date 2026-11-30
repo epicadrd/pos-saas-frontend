@@ -38,6 +38,9 @@ export default function PurchaseVouchers() {
   const [downloadingId, setDownloadingId] = useState(null);
   const [retryingId, setRetryingId] = useState(null);
 
+  // Sin facturación electrónica activa no se puede emitir el E41
+  const canEmit = tenant?.electronicInvoicingEnabled === true;
+
   const fetchVouchers = () =>
     api
       .get("/purchase-vouchers")
@@ -163,10 +166,24 @@ export default function PurchaseVouchers() {
           </p>
         </div>
 
-        <button type="button" className="qb-primary-btn" onClick={() => setModalOpen(true)}>
+        <button
+          type="button"
+          className="qb-primary-btn"
+          disabled={!canEmit}
+          title={canEmit ? undefined : "Activa la facturación electrónica para emitir comprobantes de compras"}
+          onClick={() => setModalOpen(true)}
+        >
           <Plus size={16} /> Nuevo comprobante
         </button>
       </div>
+
+      {!canEmit && (
+        <div className="fiscal-notes-message is-error">
+          Tu empresa no tiene la facturación electrónica activa. Para emitir comprobantes de compras
+          (E41) necesitas la solicitud de facturación electrónica aceptada, el switch e-CF encendido y
+          una secuencia E41 autorizada por la DGII cargada en Facturación → Numeración.
+        </div>
+      )}
 
       <div className="payment-history-filters">
         <div className="payment-search">
@@ -290,7 +307,7 @@ export default function PurchaseVouchers() {
         )}
       </div>
 
-      {modalOpen && (
+      {modalOpen && canEmit && (
         <PurchaseVoucherModal
           onClose={() => setModalOpen(false)}
           onCreated={(voucher, result) => {

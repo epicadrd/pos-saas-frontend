@@ -1371,7 +1371,7 @@
     "printTicket": "Print ticket"
 ,
     "ecfPending": "The electronic receipt (e-CF) for this sale was not issued.",
-    "ecfUnconfirmed": "It was not confirmed whether this sale e-CF reached the DGII. Retrying will check before resending it.",
+    "ecfUnconfirmed": "This sale's e-CF has not been confirmed yet. Aventra will check it and resend it automatically with the same number; there is no need to redo the sale.",
     "ecfRetry": "Issue e-CF",
     "ecfRetrying": "Issuing...",
     "ecfRetryError": "The e-CF could not be issued",

@@ -19,6 +19,8 @@ const getStatus = (voucher) => {
   if (lower.startsWith("aceptado")) return { key: "accepted", label: text, badge: "ok" };
   if (lower.startsWith("rechazado")) return { key: "rejected", label: text, badge: "danger" };
   if (isFailedVoucher(voucher)) return { key: "failed", label: "No enviado", badge: "warning" };
+  // La DGII no respondió; se reintenta solo, no hay que rehacerlo
+  if (lower.startsWith("reintentando")) return { key: "retrying", label: text, badge: "warning" };
   // MSeller no logró entregarlo a la DGII; el motivo se ve con "Consultar"
   if (lower.startsWith("error")) return { key: "error", label: "Error en la DGII", badge: "danger" };
 

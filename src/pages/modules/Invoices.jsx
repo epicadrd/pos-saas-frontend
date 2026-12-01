@@ -2319,7 +2319,7 @@ const handlePrintDraft = async () => {
               {needsEcfRetry(invoice) && (
                 <small className="qb-ecf-pending-tag">
                   {invoice.electronicInvoiceStatus === "Pendiente"
-                    ? "e-CF sin confirmar"
+                    ? "e-CF en envío automático"
                     : "e-CF no emitido"}
                 </small>
               )}

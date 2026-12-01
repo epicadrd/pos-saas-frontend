@@ -1385,7 +1385,7 @@
     "printTicket": "Imprimir ticket"
 ,
     "ecfPending": "El comprobante electrónico (e-CF) de esta venta no se emitió.",
-    "ecfUnconfirmed": "No se confirmó si el e-CF de esta venta llegó a la DGII. Al reintentar se verificará antes de reenviarlo.",
+    "ecfUnconfirmed": "El e-CF de esta venta todavía no se ha confirmado. Aventra lo verificará y lo reenviará automáticamente con el mismo número; no es necesario hacer la venta de nuevo.",
     "ecfRetry": "Emitir e-CF",
     "ecfRetrying": "Emitiendo...",
     "ecfRetryError": "No se pudo emitir el e-CF",

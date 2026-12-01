@@ -21,7 +21,7 @@ const LOW_STOCK_MIN = 20;
 const EXPIRY_WARNING_DAYS = 30;
 
 const USAGE_STATUS = {
-  RESERVED: { label: "Envío sin confirmar", tone: "warning" },
+  RESERVED: { label: "Envío automático pendiente", tone: "warning" },
   FAILED: { label: "Error al enviar", tone: "danger" },
   SENT: { label: "Enviado", tone: "info" },
   ACCEPTED: { label: "Aceptado", tone: "success" },

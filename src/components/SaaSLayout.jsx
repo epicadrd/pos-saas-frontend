@@ -23,6 +23,7 @@ import { api } from "../api/axios";
 import { hasPlanFeature } from "../utils/plans";
 import { useTranslation } from "react-i18next";
 import { tenantHasFeatureOverride } from "../utils/featureOverrides";
+import DgiiStatusBanner from "./DgiiStatusBanner";
 
 export default function SaaSLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -845,6 +846,7 @@ const hasVisibleItems = (items = []) => {
         </header>
 
         <main className="saas-content">
+          <DgiiStatusBanner />
           <Outlet />
         </main>
       </div>

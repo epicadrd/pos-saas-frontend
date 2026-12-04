@@ -24,6 +24,7 @@ import { hasPlanFeature } from "../utils/plans";
 import { useTranslation } from "react-i18next";
 import { tenantHasFeatureOverride } from "../utils/featureOverrides";
 import DgiiStatusBanner from "./DgiiStatusBanner";
+import LegalGate from "./LegalGate";
 
 export default function SaaSLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -652,6 +653,10 @@ const hasVisibleItems = (items = []) => {
             <LogOut size={18} />
             {t("layout.logout")}
           </button>
+
+          <a className="sidebar-legal-link" href="/legal/terminos" target="_blank" rel="noreferrer">
+            Términos y políticas
+          </a>
         </div>
       </aside>
 
@@ -849,6 +854,8 @@ const hasVisibleItems = (items = []) => {
           <DgiiStatusBanner />
           <Outlet />
         </main>
+
+        <LegalGate onLogout={handleLogout} />
       </div>
 
       {sidebarOpen && (

@@ -33,6 +33,7 @@ import Expenses from "./pages/modules/Expenses";
 import PurchaseVouchers from "./pages/modules/PurchaseVouchers";
 import Reports from "./pages/modules/Reports";
 import SalesReports from "./pages/modules/SalesReports";
+import Legal from "./pages/Legal";
 import AccountsReceivable from "./pages/modules/AccountsReceivable";
 import AccountsPayable from "./pages/modules/AccountsPayable";
 import AccountSettings from "./pages/modules/AccountSettings";
@@ -80,6 +81,8 @@ function App() {
           }
         />
         <Route path="/catalogo/:token" element={<CatalogPublic />} />
+        <Route path="/legal" element={<Legal />} />
+        <Route path="/legal/:slug" element={<Legal />} />
 
         <Route
           path="/dashboard"

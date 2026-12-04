@@ -84,6 +84,7 @@ export default function Register({ trial = false }) {
       const data = await register(
         {
           ...form,
+          termsAccepted: true,
           ...(trial
             ? {
                 plan: selectedPlan,
@@ -203,6 +204,15 @@ export default function Register({ trial = false }) {
             onChange={handleChange}
           />
         </div>
+
+        <label className="auth-shell-legal">
+          <input type="checkbox" required />
+          <span>
+            Acepto los <Link to="/legal/terminos" target="_blank">Términos y condiciones</Link>, la{" "}
+            <Link to="/legal/privacidad" target="_blank">Política de privacidad</Link> y la{" "}
+            <Link to="/legal/uso-aceptable" target="_blank">Política de uso aceptable</Link>.
+          </span>
+        </label>
 
         <button disabled={loading} className="auth-shell-submit">
           {loading ? (

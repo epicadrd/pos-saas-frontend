@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
+import "../styles/legal.css";
 import {
   BarChart3,
   Boxes,
@@ -82,6 +84,14 @@ export default function AuthLayout({
           </div>
 
           {children}
+
+          <nav className="auth-shell-legal-links" aria-label="Documentos legales">
+            <Link to="/legal/terminos">Términos</Link>
+            <Link to="/legal/privacidad">Privacidad</Link>
+            <Link to="/legal/uso-aceptable">Uso aceptable</Link>
+            <Link to="/legal/reembolsos">Reembolsos</Link>
+            <Link to="/legal/sla">SLA</Link>
+          </nav>
         </div>
       </main>
     </div>

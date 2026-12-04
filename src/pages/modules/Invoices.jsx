@@ -2160,21 +2160,48 @@ const handlePrintDraft = async () => {
   }
   const drafts = invoices.filter((invoice) => invoice.status === "draft");
 
-  const invoiceEcfTypeOf = (invoice) =>
-    invoice.tipoeCF || INVOICE_ECF_TYPES[invoice.invoiceType] || "32";
+  // El tipo sale del e-NCF (E31..., E32...); sin e-NCF es una factura
+  // interna (FAC-...), no un comprobante fiscal
+  const invoiceEcfTypeOf = (invoice) => {
+    const prefix = /^E(\d{2})/i.exec(String(invoice.eNcf || "").trim());
+    if (prefix) return prefix[1];
+    if (invoice.eNcf) return invoice.tipoeCF || INVOICE_ECF_TYPES[invoice.invoiceType] || "32";
+    return "internal";
+  };
 
-  const ECF_TYPE_FILTERS = [
-    { key: "31", label: "E31 · Crédito fiscal" },
-    { key: "32", label: "E32 · Consumo" },
-    { key: "44", label: "E44 · Regímenes especiales" },
-    { key: "45", label: "E45 · Gubernamental" },
-  ];
+  // Nombres de los tipos de e-CF de la DGII
+  const ECF_TYPE_NAMES = {
+    31: "Crédito fiscal",
+    32: "Consumo",
+    33: "Nota de débito",
+    34: "Nota de crédito",
+    41: "Compras",
+    43: "Gastos menores",
+    44: "Regímenes especiales",
+    45: "Gubernamental",
+    46: "Exportaciones",
+    47: "Pagos al exterior",
+  };
 
   const ecfTypeCounts = invoices.reduce((acc, invoice) => {
     const type = invoiceEcfTypeOf(invoice);
     acc[type] = (acc[type] || 0) + 1;
     return acc;
   }, {});
+
+  // Siempre los tipos de factura; además cualquier otro tipo que aparezca
+  const ECF_TYPE_FILTERS = [
+    ...new Set([
+      ...Object.values(INVOICE_ECF_TYPES),
+      ...Object.keys(ecfTypeCounts).filter((key) => key !== "internal"),
+    ]),
+  ]
+    .sort()
+    .map((key) => ({
+      key,
+      label: `E${key} · ${ECF_TYPE_NAMES[key] || "Comprobante electrónico"}`,
+    }))
+    .concat(ecfTypeCounts.internal ? [{ key: "internal", label: "Sin e-NCF (FAC)" }] : []);
 
   const listedInvoices =
     isDO && ecfTypeFilter !== "all"
@@ -2315,31 +2342,17 @@ const handlePrintDraft = async () => {
         </div>
 
         {isDO && invoices.length > 0 && (
-          <div className="qb-ecf-type-filter" role="tablist" aria-label="Tipo de comprobante">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={ecfTypeFilter === "all"}
-              className={ecfTypeFilter === "all" ? "active" : ""}
-              onClick={() => setEcfTypeFilter("all")}
-            >
-              Todas <b>{invoices.length}</b>
-            </button>
-            {ECF_TYPE_FILTERS.filter(
-              (type) => ecfTypeCounts[type.key] || ecfTypeFilter === type.key
-            ).map((type) => (
-              <button
-                key={type.key}
-                type="button"
-                role="tab"
-                aria-selected={ecfTypeFilter === type.key}
-                className={ecfTypeFilter === type.key ? "active" : ""}
-                onClick={() => setEcfTypeFilter(type.key)}
-              >
-                {type.label} <b>{ecfTypeCounts[type.key] || 0}</b>
-              </button>
-            ))}
-          </div>
+          <label className="qb-ecf-type-filter">
+            <span>Tipo de comprobante</span>
+            <select value={ecfTypeFilter} onChange={(e) => setEcfTypeFilter(e.target.value)}>
+              <option value="all">Todos los tipos ({invoices.length})</option>
+              {ECF_TYPE_FILTERS.map((type) => (
+                <option key={type.key} value={type.key}>
+                  {type.label} ({ecfTypeCounts[type.key] || 0})
+                </option>
+              ))}
+            </select>
+          </label>
         )}
 
         <div className="qb-table-card qb-invoices-desktop">

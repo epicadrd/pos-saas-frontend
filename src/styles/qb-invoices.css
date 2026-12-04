@@ -2141,37 +2141,46 @@ flex-shrink: 0;
 
 /* Filtro de facturas por tipo de comprobante */
 .qb-ecf-type-filter {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  margin: 0 0 14px;
-  padding-bottom: 4px;
-}
-
-.qb-ecf-type-filter button {
-  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
-  border: 1px solid #e5e7eb;
-  border-radius: 999px;
-  background: #fff;
-  color: #334155;
+  gap: 10px;
+  margin: 0 0 14px;
+}
+
+.qb-ecf-type-filter span {
+  color: #475569;
   font-size: 13px;
   font-weight: 700;
+}
+
+.qb-ecf-type-filter select {
+  min-width: 260px;
+  padding: 9px 36px 9px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fff;
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
 }
 
-.qb-ecf-type-filter button b {
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: #f1f5f9;
-  font-size: 11px;
+.qb-ecf-type-filter select:focus {
+  outline: none;
+  border-color: var(--brand-primary, #00bfae);
+  box-shadow: 0 0 0 3px var(--brand-primary-soft, rgba(0, 191, 174, 0.15));
 }
 
-.qb-ecf-type-filter button.active {
-  border-color: var(--brand-primary, #00bfae);
-  background: var(--brand-primary-soft, rgba(0, 191, 174, 0.12));
-  color: var(--brand-primary-dark, #009e93);
+@media (max-width: 640px) {
+  .qb-ecf-type-filter {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .qb-ecf-type-filter select {
+    min-width: 0;
+    width: 100%;
+  }
 }

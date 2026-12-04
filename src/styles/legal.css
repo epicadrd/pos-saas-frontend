@@ -310,6 +310,7 @@ body:has(.legal-page) #root {
 }
 
 @media print {
+  /* Documento simple: texto negro, márgenes normales, sin cajas ni colores */
   /* pos.css oculta todo al imprimir salvo los recibos; aquí se imprime el documento */
   .legal-page,
   .legal-page * {
@@ -317,18 +318,15 @@ body:has(.legal-page) #root {
   }
 
   html:has(.legal-page),
-  body:has(.legal-page) {
+  body:has(.legal-page),
+  .legal-page {
     background: #fff !important;
   }
 
   .legal-topbar,
   .legal-nav,
   .legal-print {
-    display: none;
-  }
-
-  .legal-page {
-    background: #fff;
+    display: none !important;
   }
 
   .legal-layout {
@@ -336,10 +334,129 @@ body:has(.legal-page) #root {
     padding: 0;
   }
 
+  body:has(.legal-page) #root,
+  .legal-page,
+  .legal-layout {
+    display: block !important;
+  }
+
+  /* pos.css deja las hojas sin margen (recibos de 80 mm): el margen va como
+     relleno del documento y se repite arriba y abajo en cada hoja */
   .legal-document {
+    max-width: none;
+    padding: 1.8cm 2cm;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    color: #000;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11pt;
+    line-height: 1.5;
+  }
+
+  .legal-document * {
+    color: #000 !important;
+    background: none !important;
+    box-shadow: none !important;
+  }
+
+  .legal-document-head {
+    display: block;
+    margin-bottom: 14pt;
+  }
+
+  .legal-document h1 {
+    font-size: 17pt;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .legal-document .legal-updated {
+    margin-top: 4pt;
+    font-size: 9.5pt;
+    text-align: center;
+  }
+
+  .legal-intro {
+    margin: 0 0 6pt;
     padding: 0;
     border: 0;
-    box-shadow: none;
+    border-radius: 0;
+    text-align: justify;
+  }
+
+  .legal-document section {
+    margin-top: 14pt;
+  }
+
+  .legal-document h2 {
+    margin: 0 0 5pt;
+    font-size: 12pt;
+    font-weight: 700;
+    break-after: avoid;
+  }
+
+  .legal-document p,
+  .legal-document li {
+    text-align: justify;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .legal-document p {
+    margin: 0 0 6pt;
+  }
+
+  .legal-document ul {
+    margin: 0 0 6pt;
+    padding-left: 18pt;
+  }
+
+  .legal-document li {
+    margin-bottom: 3pt;
+  }
+
+  .legal-document li::marker {
+    color: #000;
+  }
+
+  .legal-document table {
+    font-size: 10pt;
+    break-inside: avoid;
+  }
+
+  .legal-document th,
+  .legal-document td {
+    padding: 4pt 6pt;
+    border: 1px solid #000;
+  }
+
+  .legal-document th {
+    font-size: 10pt;
+    font-weight: 700;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .legal-contact {
+    display: block;
+    margin-top: 24pt;
+    padding-top: 8pt;
+    border-top: 1px solid #000;
+    font-size: 9.5pt;
+    text-align: center;
+  }
+
+  .legal-contact strong,
+  .legal-contact span {
+    display: inline;
+    font-weight: 400;
+  }
+
+  .legal-contact span::before {
+    content: " · ";
   }
 }
 

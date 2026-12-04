@@ -32,6 +32,7 @@ import AccountingSummary from "./pages/modules/AccountingSummary";
 import Expenses from "./pages/modules/Expenses";
 import PurchaseVouchers from "./pages/modules/PurchaseVouchers";
 import Reports from "./pages/modules/Reports";
+import SalesReports from "./pages/modules/SalesReports";
 import AccountsReceivable from "./pages/modules/AccountsReceivable";
 import AccountsPayable from "./pages/modules/AccountsPayable";
 import AccountSettings from "./pages/modules/AccountSettings";
@@ -197,6 +198,15 @@ function App() {
             element={
               <RoleRoute allowedRoles={["master", "admin"]}>
                 <Reports />
+              </RoleRoute>
+            }
+          />
+
+          <Route
+            path="contabilidad/reportes/ventas"
+            element={
+              <RoleRoute allowedRoles={["master", "admin"]}>
+                <SalesReports />
               </RoleRoute>
             }
           />

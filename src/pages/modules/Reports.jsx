@@ -7,7 +7,9 @@ import {
   ReceiptText,
   AlertTriangle,
   Package,
+  ArrowRight,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { api } from "../../api/axios";
 import { getFiscalNumber } from "../../utils/fiscalNumber";
 import { useAuth } from "../../context/AuthContext";
@@ -15,6 +17,8 @@ import es from "../../i18n/locales/es.json";
 import en from "../../i18n/locales/en.json";
 import { isDominicanTenant } from "../../utils/taxConfig";
 import { createMoneyFormatter } from "../../utils/currency";
+import SalesReport from "../../components/SalesReport";
+import { salesReportPath } from "../../utils/salesReport";
 
 const today = new Date().toISOString().slice(0, 10);
 
@@ -58,6 +62,10 @@ export default function Reports() {
     from: firstDayOfMonth(),
     to: today,
   });
+
+  // Rango aplicado con "Actualizar"; el reporte de ventas se recarga con él
+  const [appliedRange, setAppliedRange] = useState(filters);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const isDO = isDominicanTenant(tenant);
 
@@ -133,7 +141,13 @@ export default function Reports() {
             }
           />
 
-          <button onClick={loadReport}>
+          <button
+            onClick={() => {
+              setAppliedRange({ ...filters });
+              setRefreshKey((key) => key + 1);
+              loadReport();
+            }}
+          >
             <RefreshCcw size={18} />
             {t("reports.header.refresh")}
           </button>
@@ -145,7 +159,11 @@ export default function Reports() {
       ) : (
         <>
           <section className="reports-stats-grid">
-            <div className="report-stat">
+            <Link
+              className="report-stat is-link"
+              to={salesReportPath(appliedRange.from, appliedRange.to)}
+              title="Ver el reporte de ventas"
+            >
               <BarChart3 />
               <span>{t("reports.stats.sales")}</span>
               <strong>{formatMoney(summary.totalSales)}</strong>
@@ -154,7 +172,10 @@ export default function Reports() {
                   count: summary.invoicesCount || 0,
                 })}
               </small>
-            </div>
+              <em>
+                Ver reporte de ventas <ArrowRight size={14} />
+              </em>
+            </Link>
 
             <div className="report-stat">
               <ReceiptText />
@@ -331,6 +352,8 @@ export default function Reports() {
               </div>
             </div>
           </section>
+
+          <SalesReport preview key={refreshKey} from={appliedRange.from} to={appliedRange.to} />
 
           <section className="reports-panel">
             <div className="reports-panel-header">

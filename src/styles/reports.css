@@ -796,3 +796,340 @@
   }
 }
 }
+
+/* Reporte de ventas por tipo de comprobante */
+.sales-report {
+  margin-bottom: 20px;
+}
+
+.sales-report-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sales-report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sales-report-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fff;
+  color: #0f172a;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sales-report-actions button:hover:not(:disabled) {
+  border-color: var(--brand-primary, #00bfae);
+  color: var(--brand-primary-dark, #009e93);
+}
+
+.sales-report-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.sales-report-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 14px;
+}
+
+.sales-report-chips button {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 999px;
+  background: #fff;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sales-report-chips button b {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  font-size: 11px;
+}
+
+.sales-report-chips button.active {
+  border-color: var(--brand-primary, #00bfae);
+  background: var(--brand-primary-soft, rgba(0, 191, 174, 0.12));
+  color: var(--brand-primary-dark, #009e93);
+}
+
+.sales-report .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.sales-report-summary tfoot td {
+  padding: 12px;
+  font-weight: 800;
+  color: #0f172a;
+  border-top: 2px solid #e5e7eb;
+}
+
+.sales-report-summary small {
+  color: #94a3b8;
+}
+
+.sales-report-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand-primary-dark, #009e93);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sales-report-group-total {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 13px;
+}
+
+.sales-report-group-total b {
+  color: #0f172a;
+}
+
+.sales-report-detail {
+  margin-top: 16px;
+  max-height: 560px;
+}
+
+.sales-report-detail thead th {
+  position: sticky;
+  top: 0;
+  background: #fff;
+}
+
+.sales-report-detail tr.is-cancelled td {
+  color: #94a3b8;
+  text-decoration: line-through;
+}
+
+.sales-report-detail tr.is-cancelled td:last-child {
+  text-decoration: none;
+}
+
+.sales-report-tag {
+  margin-left: 6px;
+  padding: 1px 5px;
+  border: 1px solid #99f6e4;
+  border-radius: 6px;
+  color: #0f766e;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.sales-report-note {
+  margin: 10px 0 0;
+  color: #64748b;
+  font-size: 12px;
+}
+
+/* Ventas por método de pago */
+.sales-report-payments {
+  margin-top: 16px;
+}
+
+.sales-report-payments h4 {
+  margin: 0 0 8px;
+  color: #0f172a;
+  font-size: 14px;
+}
+
+.sales-report-payments h4 small {
+  margin-left: 6px;
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sales-report-payment-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 8px;
+}
+
+.sales-report-payment {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid #e5e7eb;
+  border-left: 4px solid #94a3b8;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.sales-report-payment span {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sales-report-payment b {
+  color: #0f172a;
+  font-size: 15px;
+}
+
+.sales-report-payment small {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.sales-report-payment.is-cash { border-left-color: #16a34a; }
+.sales-report-payment.is-bank { border-left-color: #2563eb; }
+.sales-report-payment.is-card { border-left-color: #7c3aed; }
+.sales-report-payment.is-credit { border-left-color: #d97706; }
+
+/* Reporte de ventas: resumen en Reportes y página propia */
+.report-stat.is-link {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.report-stat.is-link:hover {
+  transform: translateY(-2px);
+  border-color: #5eead4;
+  box-shadow: 0 16px 38px rgba(15, 118, 110, 0.14);
+}
+
+.report-stat.is-link em {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #0f766e;
+  font-style: normal;
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.sales-report-open,
+.sales-report-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.sales-report-open {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #0f766e;
+  color: #fff;
+  font-size: 14px;
+}
+
+.sales-report-open:hover {
+  background: #115e59;
+}
+
+.sales-report-more {
+  margin-top: 12px;
+  color: #0f766e;
+  font-size: 14px;
+}
+
+.sales-report-preview-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.sales-report-preview-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #f8fafc;
+  color: inherit;
+  text-decoration: none;
+}
+
+a.sales-report-preview-stat:hover {
+  border-color: #5eead4;
+  background: #f0fdfa;
+}
+
+.sales-report-preview-stat span {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.sales-report-preview-stat b {
+  color: #0f172a;
+  font-size: 17px;
+}
+
+.sales-report-preview-stat small {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.sales-report-preview-stat.is-total {
+  background: #f0fdfa;
+  border-color: #99f6e4;
+}
+
+.sales-report-preview-stat.is-total b {
+  color: #0f766e;
+}
+
+.sales-report-subtitle {
+  margin: 0 0 8px;
+  color: #334155;
+  font-size: 14px;
+}
+
+.reports-hero-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  color: #fff;
+  font-weight: 800;
+  font-size: 14px;
+  text-decoration: none;
+  opacity: 0.9;
+}
+
+.reports-hero-back:hover {
+  opacity: 1;
+  text-decoration: underline;
+}

@@ -231,6 +231,8 @@ export default function Invoices() {
   // Guardar un borrador no envía nada a la DGII; el aviso de carga lo distingue
   const [savingDraft, setSavingDraft] = useState(false);
   const [retryingEcfId, setRetryingEcfId] = useState(null);
+  // Filtro de la lista por tipo de comprobante (E31, E32...)
+  const [ecfTypeFilter, setEcfTypeFilter] = useState("all");
   const [previewModalOpen, setPreviewModalOpen] = useState(false);
   const [actionsOpen, setActionsOpen] = useState(false);
   const [adminMenuOpen, setAdminMenuOpen] = useState(false);
@@ -2158,6 +2160,27 @@ const handlePrintDraft = async () => {
   }
   const drafts = invoices.filter((invoice) => invoice.status === "draft");
 
+  const invoiceEcfTypeOf = (invoice) =>
+    invoice.tipoeCF || INVOICE_ECF_TYPES[invoice.invoiceType] || "32";
+
+  const ECF_TYPE_FILTERS = [
+    { key: "31", label: "E31 · Crédito fiscal" },
+    { key: "32", label: "E32 · Consumo" },
+    { key: "44", label: "E44 · Regímenes especiales" },
+    { key: "45", label: "E45 · Gubernamental" },
+  ];
+
+  const ecfTypeCounts = invoices.reduce((acc, invoice) => {
+    const type = invoiceEcfTypeOf(invoice);
+    acc[type] = (acc[type] || 0) + 1;
+    return acc;
+  }, {});
+
+  const listedInvoices =
+    isDO && ecfTypeFilter !== "all"
+      ? invoices.filter((invoice) => invoiceEcfTypeOf(invoice) === ecfTypeFilter)
+      : invoices;
+
   const getInvoiceStatusLabel = (status) => {
     return t(`invoices.status.${status}`, t("invoices.status.none"));
   };
@@ -2291,6 +2314,34 @@ const handlePrintDraft = async () => {
           </div>
         </div>
 
+        {isDO && invoices.length > 0 && (
+          <div className="qb-ecf-type-filter" role="tablist" aria-label="Tipo de comprobante">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={ecfTypeFilter === "all"}
+              className={ecfTypeFilter === "all" ? "active" : ""}
+              onClick={() => setEcfTypeFilter("all")}
+            >
+              Todas <b>{invoices.length}</b>
+            </button>
+            {ECF_TYPE_FILTERS.filter(
+              (type) => ecfTypeCounts[type.key] || ecfTypeFilter === type.key
+            ).map((type) => (
+              <button
+                key={type.key}
+                type="button"
+                role="tab"
+                aria-selected={ecfTypeFilter === type.key}
+                className={ecfTypeFilter === type.key ? "active" : ""}
+                onClick={() => setEcfTypeFilter(type.key)}
+              >
+                {type.label} <b>{ecfTypeCounts[type.key] || 0}</b>
+              </button>
+            ))}
+          </div>
+        )}
+
         <div className="qb-table-card qb-invoices-desktop">
   <table className="qb-table">
     <thead>
@@ -2311,8 +2362,8 @@ const handlePrintDraft = async () => {
             {t("invoices.messages.loading")}
           </td>
         </tr>
-      ) : invoices.length ? (
-        invoices.map((invoice) => (
+      ) : listedInvoices.length ? (
+        listedInvoices.map((invoice) => (
           <tr key={invoice.id}>
             <td>
               <strong>{getFiscalInvoiceNumber(invoice)}</strong>
@@ -2416,8 +2467,8 @@ const handlePrintDraft = async () => {
 <div className="qb-invoices-mobile">
   {loading ? (
     <div className="qb-mobile-empty">{t("invoices.messages.loading")}</div>
-  ) : invoices.length ? (
-    invoices.map((invoice) => (
+  ) : listedInvoices.length ? (
+    listedInvoices.map((invoice) => (
       <button
         type="button"
         key={invoice.id}

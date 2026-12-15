@@ -233,6 +233,8 @@ export default function Invoices() {
   const [retryingEcfId, setRetryingEcfId] = useState(null);
   // Filtro de la lista por tipo de comprobante (E31, E32...)
   const [ecfTypeFilter, setEcfTypeFilter] = useState("all");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
   const [previewModalOpen, setPreviewModalOpen] = useState(false);
   const [actionsOpen, setActionsOpen] = useState(false);
   const [adminMenuOpen, setAdminMenuOpen] = useState(false);
@@ -2183,7 +2185,28 @@ const handlePrintDraft = async () => {
     47: "Pagos al exterior",
   };
 
-  const ecfTypeCounts = invoices.reduce((acc, invoice) => {
+  // Fecha de la factura (o de creación, en hora de RD) como YYYY-MM-DD
+  const invoiceDayOf = (invoice) => {
+    if (invoice.invoiceDate) return String(invoice.invoiceDate).slice(0, 10);
+    if (!invoice.createdAt) return "";
+    return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santo_Domingo" }).format(
+      new Date(invoice.createdAt)
+    );
+  };
+
+  const dateFilterActive = Boolean(dateFrom || dateTo);
+
+  const dateFilteredInvoices = dateFilterActive
+    ? invoices.filter((invoice) => {
+        const day = invoiceDayOf(invoice);
+        if (!day) return false;
+        if (dateFrom && day < dateFrom) return false;
+        if (dateTo && day > dateTo) return false;
+        return true;
+      })
+    : invoices;
+
+  const ecfTypeCounts = dateFilteredInvoices.reduce((acc, invoice) => {
     const type = invoiceEcfTypeOf(invoice);
     acc[type] = (acc[type] || 0) + 1;
     return acc;
@@ -2205,8 +2228,8 @@ const handlePrintDraft = async () => {
 
   const listedInvoices =
     isDO && ecfTypeFilter !== "all"
-      ? invoices.filter((invoice) => invoiceEcfTypeOf(invoice) === ecfTypeFilter)
-      : invoices;
+      ? dateFilteredInvoices.filter((invoice) => invoiceEcfTypeOf(invoice) === ecfTypeFilter)
+      : dateFilteredInvoices;
 
   const getInvoiceStatusLabel = (status) => {
     return t(`invoices.status.${status}`, t("invoices.status.none"));
@@ -2341,18 +2364,61 @@ const handlePrintDraft = async () => {
           </div>
         </div>
 
-        {isDO && invoices.length > 0 && (
-          <label className="qb-ecf-type-filter">
-            <span>Tipo de comprobante</span>
-            <select value={ecfTypeFilter} onChange={(e) => setEcfTypeFilter(e.target.value)}>
-              <option value="all">Todos los tipos ({invoices.length})</option>
-              {ECF_TYPE_FILTERS.map((type) => (
-                <option key={type.key} value={type.key}>
-                  {type.label} ({ecfTypeCounts[type.key] || 0})
-                </option>
-              ))}
-            </select>
-          </label>
+        {invoices.length > 0 && (
+          <div className="qb-invoice-filters">
+            {isDO && (
+              <label className="qb-ecf-type-filter">
+                <span>Tipo de comprobante</span>
+                <select value={ecfTypeFilter} onChange={(e) => setEcfTypeFilter(e.target.value)}>
+                  <option value="all">Todos los tipos ({dateFilteredInvoices.length})</option>
+                  {ECF_TYPE_FILTERS.map((type) => (
+                    <option key={type.key} value={type.key}>
+                      {type.label} ({ecfTypeCounts[type.key] || 0})
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+
+            <div className="qb-date-filter">
+              <label>
+                <span>Desde</span>
+                <input
+                  type="date"
+                  value={dateFrom}
+                  max={dateTo || undefined}
+                  onChange={(e) => setDateFrom(e.target.value)}
+                />
+              </label>
+              <label>
+                <span>Hasta</span>
+                <input
+                  type="date"
+                  value={dateTo}
+                  min={dateFrom || undefined}
+                  onChange={(e) => setDateTo(e.target.value)}
+                />
+              </label>
+              {dateFilterActive && (
+                <button
+                  type="button"
+                  className="qb-date-filter-clear"
+                  onClick={() => {
+                    setDateFrom("");
+                    setDateTo("");
+                  }}
+                >
+                  Limpiar fechas
+                </button>
+              )}
+            </div>
+
+            {(dateFilterActive || ecfTypeFilter !== "all") && (
+              <span className="qb-invoice-filters-count">
+                {listedInvoices.length} de {invoices.length} facturas
+              </span>
+            )}
+          </div>
         )}
 
         <div className="qb-table-card qb-invoices-desktop">

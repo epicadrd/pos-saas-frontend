@@ -2140,11 +2140,75 @@ flex-shrink: 0;
 }
 
 /* Filtro de facturas por tipo de comprobante */
+.qb-invoice-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin: 0 0 14px;
+}
+
 .qb-ecf-type-filter {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  margin: 0 0 14px;
+}
+
+.qb-date-filter {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.qb-date-filter label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.qb-date-filter span {
+  color: #475569;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.qb-date-filter input {
+  padding: 8px 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fff;
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.qb-date-filter input:focus {
+  outline: none;
+  border-color: var(--brand-primary, #00bfae);
+  box-shadow: 0 0 0 3px var(--brand-primary-soft, rgba(0, 191, 174, 0.15));
+}
+
+.qb-date-filter-clear {
+  padding: 8px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fff;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.qb-date-filter-clear:hover {
+  border-color: var(--brand-primary, #00bfae);
+  color: var(--brand-primary-dark, #009e93);
+}
+
+.qb-invoice-filters-count {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .qb-ecf-type-filter span {
@@ -2172,6 +2236,20 @@ flex-shrink: 0;
 }
 
 @media (max-width: 640px) {
+  .qb-invoice-filters,
+  .qb-date-filter {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .qb-date-filter label {
+    justify-content: space-between;
+  }
+
+  .qb-date-filter input {
+    flex: 1;
+  }
+
   .qb-ecf-type-filter {
     display: flex;
     flex-direction: column;
